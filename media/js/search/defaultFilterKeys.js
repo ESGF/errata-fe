@@ -19,7 +19,7 @@ const DEFAULT_KEYS = {
     // ... errata project default.
     'project': {
         urlParam: 'project',
-        defaultValue: 'cmip6'
+        defaultValue: 'cmip7'
     },
 
     // ... CMIP6 defaults.
