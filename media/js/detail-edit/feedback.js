@@ -48,7 +48,17 @@ APP.on("errata:save:dispatch:success", () => {
 APP.on("errata:save:dispatch:error", (response) => {
     UTILS.hideFeedback();
     if (response && response.responseJSON && response.responseJSON.errorCode) {
-        UTILS.displayInfoDialog(`Errata is invalid - ${response.responseJSON.errorMessage}.`);
+        let msg = `Errata is invalid - ${response.responseJSON.errorMessage}.`;
+        if (response.responseJSON.errorType === "AuthorizationError") {
+            msg = "You are not authorized to create errata for this project.  ";
+            msg += "This usually means you are not a member of the errata publication team ";
+            msg += "or of the errata officers list for the relevant institution. " +
+                "If you think this is an error please contact support.  ";
+            if (STATE.issue.isNew) {
+                msg += "You may instead use the Propose feature to submit the errata for review.";
+            }
+        }
+        UTILS.displayInfoDialog(msg);
     } else {
         UTILS.displayInfoDialog("An error occurred whilst saving the errata details - please try again.  If the problem persists then contact support.");
     }
