@@ -34,7 +34,7 @@ APP.on("errata:save:dispatch:starts", () => {
 // Event handler: issue save success.
 APP.on("errata:save:dispatch:success", () => {
     let msg = "Errata details have been successfully saved.";
-    if (STATE.user.isAnonymous) {
+    if (STATE.issue.isNew && !STATE.user.isAuthenticated) {
         msg += "  A system moderator will review the details and contact you in due course."
     }
 

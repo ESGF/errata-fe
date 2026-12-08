@@ -7,10 +7,10 @@ APP.on("errata:save:dispatch", () => {
     const eventNamespace = "errata:save:dispatch";
     const payload = STATE.issue.encode();
     let url = CONSTANTS.URLS.API_BASE_URL;
-    if (STATE.user.isAnonymous) {
-        url += STATE.issue.isNew ? CONSTANTS.URLS.API_PUBLICATION_PROPOSE : CONSTANTS.URLS.API_PUBLICATION_UPDATE;
-    } else {
+    if (STATE.user.isAuthenticated) {
         url += STATE.issue.isNew ? CONSTANTS.URLS.API_PUBLICATION_CREATE : CONSTANTS.URLS.API_PUBLICATION_UPDATE;
+    } else {
+        url += STATE.issue.isNew ? CONSTANTS.URLS.API_PUBLICATION_PROPOSE : CONSTANTS.URLS.API_PUBLICATION_UPDATE;
     }
 
     dispatchPost(url, payload, eventNamespace);
@@ -36,7 +36,7 @@ const dispatchPost = (url, payload, eventNamespace) => {
         "Content-Type": 'application/json; charset=UTF-8',
         "X-XSRFToken": Cookies.get('_xsrf')
     };
-    if (STATE.user.isAnonymous === false) {
+    if (STATE.user.isAuthenticated) {
         headers = {            
             "Authorization": STATE.user.oauthCredentials,
             ...headers
