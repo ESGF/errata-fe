@@ -6,7 +6,7 @@ import * as STATE       from  './state.js';
 APP.on("errata:save:dispatch", () => {
     const eventNamespace = "errata:save:dispatch";
     const payload = STATE.issue.encode();
-    STATE.user.refresh();
+    refreshUserState();
     let url = CONSTANTS.URLS.API_BASE_URL;
     if (STATE.user.isAuthenticated) {
         url += STATE.issue.isNew ? CONSTANTS.URLS.API_PUBLICATION_CREATE : CONSTANTS.URLS.API_PUBLICATION_UPDATE;
@@ -29,9 +29,17 @@ APP.on("errata:moderate", (moderation_status) => {
     dispatchPost(url, payload, eventNamespace);
 });
 
+// Utility fn: Re-reads oauth credentials prior to dispatch. Guarded so a stale
+// cached module graph without the refresh method cannot crash the page.
+const refreshUserState = () => {
+    if (typeof STATE.user.refresh === 'function') {
+        STATE.user.refresh();
+    }
+};
+
 // Utility fn: Dispatches an HTTP POST to API server.
 const dispatchPost = (url, payload, eventNamespace) => {
-    STATE.user.refresh();
+    refreshUserState();
     APP.trigger(`${eventNamespace}:starts`);
 
     let headers = {
