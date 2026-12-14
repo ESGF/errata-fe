@@ -6,6 +6,7 @@ import * as STATE       from  './state.js';
 APP.on("errata:save:dispatch", () => {
     const eventNamespace = "errata:save:dispatch";
     const payload = STATE.issue.encode();
+    STATE.user.refresh();
     let url = CONSTANTS.URLS.API_BASE_URL;
     if (STATE.user.isAuthenticated) {
         url += STATE.issue.isNew ? CONSTANTS.URLS.API_PUBLICATION_CREATE : CONSTANTS.URLS.API_PUBLICATION_UPDATE;
@@ -30,6 +31,7 @@ APP.on("errata:moderate", (moderation_status) => {
 
 // Utility fn: Dispatches an HTTP POST to API server.
 const dispatchPost = (url, payload, eventNamespace) => {
+    STATE.user.refresh();
     APP.trigger(`${eventNamespace}:starts`);
 
     let headers = {
